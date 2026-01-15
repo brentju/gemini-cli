@@ -598,12 +598,15 @@ export class CoreToolScheduler {
             ? toolCall.tool.serverName
             : undefined;
 
-        const { decision } = await this.config
+        const { decision, rule } = await this.config
           .getPolicyEngine()
           .check(toolCallForPolicy, serverName);
 
         if (decision === PolicyDecision.DENY) {
-          const errorMessage = `Tool execution denied by policy.`;
+          const baseMessage = `Tool execution denied by policy.`;
+          const errorMessage = rule?.denialReason
+            ? `${baseMessage} ${rule.denialReason}`
+            : baseMessage;
           this.setStatusInternal(
             reqInfo.callId,
             'error',
