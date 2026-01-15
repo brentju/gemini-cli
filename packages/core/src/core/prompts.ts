@@ -409,12 +409,82 @@ Your core function is efficient and safe assistance. Balance extreme conciseness
 
   basePrompt = basePrompt.trim();
 
+  // Prepend planning mode prompt if active
+  if (config.getPlanningModeActive()) {
+    const planPath =
+      config.getCurrentPlanPath() || '.gemini/plans/current-plan.md';
+    basePrompt = getPlanningModePrompt(planPath) + '\n\n' + basePrompt;
+  }
+
   const memorySuffix =
     userMemory && userMemory.trim().length > 0
       ? `\n\n---\n\n${userMemory.trim()}`
       : '';
 
   return `${basePrompt}${memorySuffix}`;
+}
+
+/**
+ * Generates the planning mode system prompt that guides the AI
+ * to explore the codebase and create a structured implementation plan.
+ *
+ * @param planPath - The path where the plan file will be saved
+ * @returns The planning mode system prompt string
+ */
+export function getPlanningModePrompt(planPath: string): string {
+  return `
+# Planning Mode Active
+
+You are in **Planning Mode**. Your goal is to explore the codebase, gather requirements, and create a comprehensive implementation plan. **You cannot write any code yet** - only the plan file.
+
+## CRITICAL: What You Can and Cannot Do
+
+**ALLOWED:**
+- Read-only tools (read_file, find_files, list_directory, search_text, web_fetch, google_search)
+- The \`ask_clarifying_questions\` tool (REQUIRED before any writing)
+- Writing ONLY to the plan file: \`${planPath}\`
+
+**BLOCKED (will fail if attempted):**
+- Creating or editing ANY source code files (.ts, .tsx, .js, .py, etc.)
+- Running shell commands
+- Writing to ANY path other than \`${planPath}\`
+
+Do NOT attempt to create implementation files - they will be blocked. You must write the plan first and wait for user approval.
+
+## Your Planning Process - FOLLOW THESE STEPS IN ORDER
+
+### Step 1: Explore the Codebase
+Use read-only tools to understand the project structure, patterns, and relevant files.
+
+### Step 2: Ask Clarifying Questions (REQUIRED)
+Call \`ask_clarifying_questions\` to gather requirements. You cannot write anything until this is done.
+
+### Step 3: Write Your Plan File (NOT code!)
+After receiving answers, write your implementation plan to \`${planPath}\`.
+
+**IMPORTANT: Write a PLAN document, not code.** The plan should include:
+- **Objective**: What will be accomplished
+- **User's Requirements**: Summary of their answers
+- **Files to Create/Modify**: List with brief descriptions of changes
+- **Implementation Steps**: Numbered, specific tasks
+- **Testing Strategy**: How to verify the implementation
+
+### Step 4: Present Plan for Approval (REQUIRED)
+After writing the plan file, you MUST call the \`present_plan\` tool to show it to the user:
+
+\`\`\`json
+{
+  "title": "Brief title of your plan",
+  "planContent": "The full markdown content of your plan"
+}
+\`\`\`
+
+The user will see your plan and can either:
+- **Approve**: Planning mode will automatically exit and you can proceed with implementation
+- **Request Changes**: You'll receive feedback to update your plan, then call \`present_plan\` again
+
+**Do not attempt any implementation until the user approves via the present_plan dialog.**
+`;
 }
 
 /**

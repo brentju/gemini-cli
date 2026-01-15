@@ -76,6 +76,8 @@ describe('Core System Prompt (prompts.ts)', () => {
       getSkillManager: vi.fn().mockReturnValue({
         getSkills: vi.fn().mockReturnValue([]),
       }),
+      getPlanningModeActive: vi.fn().mockReturnValue(false),
+      getCurrentPlanPath: vi.fn().mockReturnValue(null),
     } as unknown as Config;
   });
 
@@ -225,6 +227,8 @@ describe('Core System Prompt (prompts.ts)', () => {
         getSkillManager: vi.fn().mockReturnValue({
           getSkills: vi.fn().mockReturnValue([]),
         }),
+        getPlanningModeActive: vi.fn().mockReturnValue(false),
+        getCurrentPlanPath: vi.fn().mockReturnValue(null),
       } as unknown as Config;
 
       const prompt = getCoreSystemPrompt(testConfig);
@@ -454,5 +458,77 @@ describe('resolvePathFromEnv helper function', () => {
 
       consoleSpy.mockRestore();
     });
+  });
+});
+
+describe('getPlanningModePrompt', () => {
+  let mockConfig: Config;
+
+  beforeEach(() => {
+    vi.resetAllMocks();
+    mockConfig = {
+      getToolRegistry: vi.fn().mockReturnValue({
+        getAllToolNames: vi.fn().mockReturnValue([]),
+      }),
+      getEnableShellOutputEfficiency: vi.fn().mockReturnValue(true),
+      storage: {
+        getProjectTempDir: vi.fn().mockReturnValue('/tmp/project-temp'),
+      },
+      isInteractive: vi.fn().mockReturnValue(true),
+      isInteractiveShellEnabled: vi.fn().mockReturnValue(true),
+      isAgentsEnabled: vi.fn().mockReturnValue(false),
+      getModel: vi.fn().mockReturnValue(DEFAULT_GEMINI_MODEL_AUTO),
+      getActiveModel: vi.fn().mockReturnValue(DEFAULT_GEMINI_MODEL),
+      getPreviewFeatures: vi.fn().mockReturnValue(false),
+      getAgentRegistry: vi.fn().mockReturnValue({
+        getDirectoryContext: vi.fn().mockReturnValue('Mock Agent Directory'),
+      }),
+      getSkillManager: vi.fn().mockReturnValue({
+        getSkills: vi.fn().mockReturnValue([]),
+      }),
+      getPlanningModeActive: vi.fn().mockReturnValue(false),
+      getCurrentPlanPath: vi.fn().mockReturnValue(null),
+    } as unknown as Config;
+  });
+
+  it('should not include planning mode prompt when inactive', () => {
+    vi.mocked(mockConfig.getPlanningModeActive).mockReturnValue(false);
+    const prompt = getCoreSystemPrompt(mockConfig);
+    expect(prompt).not.toContain('# Planning Mode Active');
+  });
+
+  it('should prepend planning mode prompt when active', () => {
+    vi.mocked(mockConfig.getPlanningModeActive).mockReturnValue(true);
+    vi.mocked(mockConfig.getCurrentPlanPath).mockReturnValue(
+      '/project/.gemini/plans/plan-2025-01-14.md',
+    );
+    const prompt = getCoreSystemPrompt(mockConfig);
+    expect(prompt).toContain('# Planning Mode Active');
+    expect(prompt).toContain(
+      'Writing ONLY to your plan file: /project/.gemini/plans/plan-2025-01-14.md',
+    );
+    expect(prompt.indexOf('# Planning Mode Active')).toBeLessThan(
+      prompt.indexOf('You are'),
+    );
+  });
+
+  it('should use default plan path when current plan path is null', () => {
+    vi.mocked(mockConfig.getPlanningModeActive).mockReturnValue(true);
+    vi.mocked(mockConfig.getCurrentPlanPath).mockReturnValue(null);
+    const prompt = getCoreSystemPrompt(mockConfig);
+    expect(prompt).toContain('# Planning Mode Active');
+    expect(prompt).toContain(
+      'Writing ONLY to your plan file: .gemini/plans/current-plan.md',
+    );
+  });
+
+  it('should include planning mode rules about allowed tools', () => {
+    vi.mocked(mockConfig.getPlanningModeActive).mockReturnValue(true);
+    vi.mocked(mockConfig.getCurrentPlanPath).mockReturnValue(
+      '/project/plan.md',
+    );
+    const prompt = getCoreSystemPrompt(mockConfig);
+    expect(prompt).toContain('**ALLOWED**: Read-only tools');
+    expect(prompt).toContain('**FORBIDDEN**: All other write operations');
   });
 });
