@@ -122,6 +122,8 @@ import { terminalCapabilityManager } from './utils/terminalCapabilityManager.js'
 import { useInputHistoryStore } from './hooks/useInputHistoryStore.js';
 import { useBanner } from './hooks/useBanner.js';
 import { useHookDisplayState } from './hooks/useHookDisplayState.js';
+import { useClarifyingQuestions } from './hooks/useClarifyingQuestions.js';
+import { usePlanPresentation } from './hooks/usePlanPresentation.js';
 import {
   WARNING_PROMPT_DURATION_MS,
   QUEUE_ERROR_DISPLAY_DURATION_MS,
@@ -193,6 +195,8 @@ export const AppContainer = (props: AppContainerProps) => {
   const [historyRemountKey, setHistoryRemountKey] = useState(0);
   const [settingsNonce, setSettingsNonce] = useState(0);
   const activeHooks = useHookDisplayState();
+  const clarifyingQuestions = useClarifyingQuestions(config);
+  const planPresentation = usePlanPresentation(config);
   const [updateInfo, setUpdateInfo] = useState<UpdateObject | null>(null);
   const [isTrustedFolder, setIsTrustedFolder] = useState<boolean | undefined>(
     isWorkspaceTrusted(settings.merged).isTrusted,
@@ -1469,6 +1473,8 @@ Logging in with Google... Restarting Gemini CLI to continue.
     !!proQuotaRequest ||
     isSessionBrowserOpen ||
     isAuthDialogOpen ||
+    clarifyingQuestions.isActive ||
+    planPresentation.isActive ||
     authState === AuthState.AwaitingApiKeyInput;
 
   const pendingHistoryItems = useMemo(
@@ -1616,6 +1622,8 @@ Logging in with Google... Restarting Gemini CLI to continue.
       bannerVisible,
       terminalBackgroundColor: config.getTerminalBackground(),
       settingsNonce,
+      clarifyingQuestions,
+      planPresentation,
     }),
     [
       isThemeDialogOpen,
@@ -1710,6 +1718,8 @@ Logging in with Google... Restarting Gemini CLI to continue.
       bannerVisible,
       config,
       settingsNonce,
+      clarifyingQuestions,
+      planPresentation,
     ],
   );
 
