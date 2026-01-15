@@ -1021,6 +1021,8 @@ export const InputPrompt: React.FC<InputPromptProps> = ({
     !shellModeActive && approvalMode === ApprovalMode.AUTO_EDIT;
   const showYoloStyling =
     !shellModeActive && approvalMode === ApprovalMode.YOLO;
+  const showPlanningStyling =
+    !shellModeActive && approvalMode === ApprovalMode.PLANNING;
 
   let statusColor: string | undefined;
   let statusText = '';
@@ -1030,6 +1032,9 @@ export const InputPrompt: React.FC<InputPromptProps> = ({
   } else if (showYoloStyling) {
     statusColor = theme.status.error;
     statusText = 'YOLO mode';
+  } else if (showPlanningStyling) {
+    statusColor = theme.status.info;
+    statusText = 'Planning mode';
   } else if (showAutoAcceptStyling) {
     statusColor = theme.status.warning;
     statusText = 'Accepting edits';
@@ -1093,6 +1098,8 @@ export const InputPrompt: React.FC<InputPromptProps> = ({
             <Text color={theme.text.accent}>(r:) </Text>
           ) : showYoloStyling ? (
             '*'
+          ) : showPlanningStyling ? (
+            '?'
           ) : (
             '>'
           )}{' '}

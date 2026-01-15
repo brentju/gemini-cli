@@ -26,6 +26,11 @@ export const AutoAcceptIndicator: React.FC<AutoAcceptIndicatorProps> = ({
       textContent = 'accepting edits';
       subText = ' (shift + tab to toggle)';
       break;
+    case ApprovalMode.PLANNING:
+      textColor = theme.status.info;
+      textContent = 'planning mode';
+      subText = ' (shift + tab to toggle)';
+      break;
     case ApprovalMode.YOLO:
       textColor = theme.status.error;
       textContent = 'YOLO mode';

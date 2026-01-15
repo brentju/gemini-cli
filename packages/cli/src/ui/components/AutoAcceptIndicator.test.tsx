@@ -28,6 +28,15 @@ describe('AutoAcceptIndicator', () => {
     expect(output).toContain('(ctrl + y to toggle)');
   });
 
+  it('renders correctly for PLANNING mode', () => {
+    const { lastFrame } = render(
+      <AutoAcceptIndicator approvalMode={ApprovalMode.PLANNING} />,
+    );
+    const output = lastFrame();
+    expect(output).toContain('planning mode');
+    expect(output).toContain('(shift + tab to toggle)');
+  });
+
   it('renders nothing for DEFAULT mode', () => {
     const { lastFrame } = render(
       <AutoAcceptIndicator approvalMode={ApprovalMode.DEFAULT} />,

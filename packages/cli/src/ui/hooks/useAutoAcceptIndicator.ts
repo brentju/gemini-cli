@@ -18,6 +18,23 @@ export interface UseAutoAcceptIndicatorArgs {
   isActive?: boolean;
 }
 
+/**
+ * Cycles through modes: DEFAULT → AUTO_EDIT → PLANNING → DEFAULT
+ */
+function getNextTriStateMode(currentMode: ApprovalMode): ApprovalMode {
+  switch (currentMode) {
+    case ApprovalMode.DEFAULT:
+      return ApprovalMode.AUTO_EDIT;
+    case ApprovalMode.AUTO_EDIT:
+      return ApprovalMode.PLANNING;
+    case ApprovalMode.PLANNING:
+      return ApprovalMode.DEFAULT;
+    default:
+      // If in YOLO or other mode, cycle to DEFAULT
+      return ApprovalMode.DEFAULT;
+  }
+}
+
 export function useAutoAcceptIndicator({
   config,
   addItem,
@@ -57,10 +74,8 @@ export function useAutoAcceptIndicator({
             ? ApprovalMode.DEFAULT
             : ApprovalMode.YOLO;
       } else if (keyMatchers[Command.TOGGLE_AUTO_EDIT](key)) {
-        nextApprovalMode =
-          config.getApprovalMode() === ApprovalMode.AUTO_EDIT
-            ? ApprovalMode.DEFAULT
-            : ApprovalMode.AUTO_EDIT;
+        // Tri-state toggle: DEFAULT → AUTO_EDIT → PLANNING → DEFAULT
+        nextApprovalMode = getNextTriStateMode(config.getApprovalMode());
       }
 
       if (nextApprovalMode) {
