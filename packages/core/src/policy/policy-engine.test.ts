@@ -330,6 +330,64 @@ describe('PolicyEngine', () => {
     });
   });
 
+  describe('removeRulesByNamePrefix', () => {
+    it('should remove rules with matching name prefix', () => {
+      engine.addRule({
+        name: 'planning-mode-deny-write',
+        toolName: 'write_new_file',
+        decision: PolicyDecision.DENY,
+      });
+      engine.addRule({
+        name: 'planning-mode-deny-edit',
+        toolName: 'edit_file',
+        decision: PolicyDecision.DENY,
+      });
+      engine.addRule({
+        name: 'custom-rule',
+        toolName: 'custom_tool',
+        decision: PolicyDecision.ALLOW,
+      });
+
+      expect(engine.getRules()).toHaveLength(3);
+
+      engine.removeRulesByNamePrefix('planning-mode-');
+
+      const remainingRules = engine.getRules();
+      expect(remainingRules).toHaveLength(1);
+      expect(remainingRules[0]?.name).toBe('custom-rule');
+    });
+
+    it('should preserve rules without names', () => {
+      engine.addRule({
+        name: 'planning-mode-deny-write',
+        toolName: 'write_new_file',
+        decision: PolicyDecision.DENY,
+      });
+      engine.addRule({
+        toolName: 'unnamed_tool',
+        decision: PolicyDecision.ALLOW,
+      });
+
+      engine.removeRulesByNamePrefix('planning-mode-');
+
+      const remainingRules = engine.getRules();
+      expect(remainingRules).toHaveLength(1);
+      expect(remainingRules[0]?.toolName).toBe('unnamed_tool');
+    });
+
+    it('should handle non-matching prefix', () => {
+      engine.addRule({
+        name: 'planning-mode-deny-write',
+        toolName: 'write_new_file',
+        decision: PolicyDecision.DENY,
+      });
+
+      engine.removeRulesByNamePrefix('non-existent-');
+
+      expect(engine.getRules()).toHaveLength(1);
+    });
+  });
+
   describe('getRules', () => {
     it('should return readonly array of rules', () => {
       const rules: PolicyRule[] = [

@@ -458,6 +458,16 @@ export class PolicyEngine {
   }
 
   /**
+   * Remove rules by name prefix.
+   * Used for removing planning mode rules when exiting planning mode.
+   */
+  removeRulesByNamePrefix(prefix: string): void {
+    this.rules = this.rules.filter(
+      (rule) => !rule.name || !rule.name.startsWith(prefix),
+    );
+  }
+
+  /**
    * Get all current rules.
    */
   getRules(): readonly PolicyRule[] {

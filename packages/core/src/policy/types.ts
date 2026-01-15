@@ -46,6 +46,7 @@ export enum ApprovalMode {
   DEFAULT = 'default',
   AUTO_EDIT = 'autoEdit',
   YOLO = 'yolo',
+  PLANNING = 'planning',
 }
 
 /**
@@ -135,6 +136,12 @@ export interface PolicyRule {
    * Only applies when decision is ALLOW.
    */
   allowRedirection?: boolean;
+
+  /**
+   * Human-readable reason for denial.
+   * Used when decision is DENY to provide context to the user/LLM.
+   */
+  denialReason?: string;
 }
 
 export interface SafetyCheckerRule {
