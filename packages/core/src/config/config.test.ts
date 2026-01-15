@@ -1947,6 +1947,87 @@ describe('Config Quota & Preview Model Access', () => {
       expect(config.isPlanEnabled()).toBe(false);
     });
   });
+
+  describe('planningModeActive', () => {
+    it('should return false by default', () => {
+      const config = new Config(baseParams);
+      expect(config.getPlanningModeActive()).toBe(false);
+    });
+
+    it('should return true when set to true', () => {
+      const config = new Config(baseParams);
+      config.setPlanningModeActive(true);
+      expect(config.getPlanningModeActive()).toBe(true);
+    });
+
+    it('should return false when set back to false', () => {
+      const config = new Config(baseParams);
+      config.setPlanningModeActive(true);
+      config.setPlanningModeActive(false);
+      expect(config.getPlanningModeActive()).toBe(false);
+    });
+  });
+
+  describe('currentPlanPath', () => {
+    it('should return null by default', () => {
+      const config = new Config(baseParams);
+      expect(config.getCurrentPlanPath()).toBeNull();
+    });
+
+    it('should return the set path', () => {
+      const config = new Config(baseParams);
+      config.setCurrentPlanPath('/path/to/plan.md');
+      expect(config.getCurrentPlanPath()).toBe('/path/to/plan.md');
+    });
+
+    it('should return null when set back to null', () => {
+      const config = new Config(baseParams);
+      config.setCurrentPlanPath('/path/to/plan.md');
+      config.setCurrentPlanPath(null);
+      expect(config.getCurrentPlanPath()).toBeNull();
+    });
+  });
+
+  describe('clarifyingQuestionsAsked', () => {
+    it('should return false by default', () => {
+      const config = new Config(baseParams);
+      expect(config.getClarifyingQuestionsAsked()).toBe(false);
+    });
+
+    it('should return true when set to true', () => {
+      const config = new Config(baseParams);
+      config.setClarifyingQuestionsAsked(true);
+      expect(config.getClarifyingQuestionsAsked()).toBe(true);
+    });
+
+    it('should return false when set back to false', () => {
+      const config = new Config(baseParams);
+      config.setClarifyingQuestionsAsked(true);
+      config.setClarifyingQuestionsAsked(false);
+      expect(config.getClarifyingQuestionsAsked()).toBe(false);
+    });
+
+    it('should reset to false when planning mode is activated', () => {
+      const config = new Config(baseParams);
+      config.setClarifyingQuestionsAsked(true);
+      expect(config.getClarifyingQuestionsAsked()).toBe(true);
+
+      // Entering planning mode should reset the state
+      config.setPlanningModeActive(true);
+      expect(config.getClarifyingQuestionsAsked()).toBe(false);
+    });
+
+    it('should not reset when planning mode is deactivated', () => {
+      const config = new Config(baseParams);
+      config.setPlanningModeActive(true);
+      config.setClarifyingQuestionsAsked(true);
+      expect(config.getClarifyingQuestionsAsked()).toBe(true);
+
+      // Exiting planning mode should not reset the state
+      config.setPlanningModeActive(false);
+      expect(config.getClarifyingQuestionsAsked()).toBe(true);
+    });
+  });
 });
 
 describe('Config JIT Initialization', () => {

@@ -56,7 +56,7 @@ export class MessageBus extends EventEmitter {
       }
 
       if (message.type === MessageBusType.TOOL_CONFIRMATION_REQUEST) {
-        const { decision } = await this.policyEngine.check(
+        const { decision, rule } = await this.policyEngine.check(
           message.toolCall,
           message.serverName,
         );
@@ -75,6 +75,7 @@ export class MessageBus extends EventEmitter {
             this.emitMessage({
               type: MessageBusType.TOOL_POLICY_REJECTION,
               toolCall: message.toolCall,
+              reason: rule?.denialReason,
             });
             this.emitMessage({
               type: MessageBusType.TOOL_CONFIRMATION_RESPONSE,

@@ -22,6 +22,10 @@ export enum MessageBusType {
   HOOK_EXECUTION_RESPONSE = 'hook-execution-response',
   HOOK_POLICY_DECISION = 'hook-policy-decision',
   TOOL_CALLS_UPDATE = 'tool-calls-update',
+  CLARIFYING_QUESTIONS_REQUEST = 'clarifying-questions-request',
+  CLARIFYING_QUESTIONS_RESPONSE = 'clarifying-questions-response',
+  PLAN_PRESENTATION_REQUEST = 'plan-presentation-request',
+  PLAN_PRESENTATION_RESPONSE = 'plan-presentation-response',
 }
 
 export interface ToolCallsUpdateMessage {
@@ -102,6 +106,7 @@ export interface UpdatePolicy {
 export interface ToolPolicyRejection {
   type: MessageBusType.TOOL_POLICY_REJECTION;
   toolCall: FunctionCall;
+  reason?: string;
 }
 
 export interface ToolExecutionSuccess<T = unknown> {
@@ -139,6 +144,77 @@ export interface HookPolicyDecision {
   reason?: string;
 }
 
+/**
+ * Represents a single option for a clarifying question.
+ */
+export interface ClarifyingQuestionOption {
+  /** Short identifier for the option (e.g., "A", "B", "1", "yes") */
+  id: string;
+  /** Human-readable label for the option */
+  label: string;
+  /** Detailed description of what this option means */
+  description?: string;
+}
+
+/**
+ * Represents a single clarifying question.
+ */
+export interface ClarifyingQuestion {
+  /** Short header/label for the question */
+  header: string;
+  /** Full question text */
+  text: string;
+  /** Available options to choose from */
+  options: ClarifyingQuestionOption[];
+  /** Whether multiple options can be selected */
+  multiSelect?: boolean;
+}
+
+/**
+ * Request to present clarifying questions to the user.
+ */
+export interface ClarifyingQuestionsRequest {
+  type: MessageBusType.CLARIFYING_QUESTIONS_REQUEST;
+  correlationId: string;
+  questions: ClarifyingQuestion[];
+}
+
+/**
+ * Response with user's answers to clarifying questions.
+ */
+export interface ClarifyingQuestionsResponse {
+  type: MessageBusType.CLARIFYING_QUESTIONS_RESPONSE;
+  correlationId: string;
+  /** Map of question header to selected option id(s) */
+  answers: Record<string, string | string[]>;
+}
+
+/**
+ * Request to present a plan to the user for approval.
+ */
+export interface PlanPresentationRequest {
+  type: MessageBusType.PLAN_PRESENTATION_REQUEST;
+  correlationId: string;
+  /** Title/summary of the plan */
+  title: string;
+  /** The full plan content in markdown */
+  planContent: string;
+  /** Path where the plan file is saved */
+  planPath: string;
+}
+
+/**
+ * User's decision on the presented plan.
+ */
+export interface PlanPresentationResponse {
+  type: MessageBusType.PLAN_PRESENTATION_RESPONSE;
+  correlationId: string;
+  /** Whether the plan was approved */
+  approved: boolean;
+  /** Feedback from the user if not approved */
+  feedback?: string;
+}
+
 export type Message =
   | ToolConfirmationRequest
   | ToolConfirmationResponse
@@ -149,4 +225,8 @@ export type Message =
   | HookExecutionRequest
   | HookExecutionResponse
   | HookPolicyDecision
-  | ToolCallsUpdateMessage;
+  | ToolCallsUpdateMessage
+  | ClarifyingQuestionsRequest
+  | ClarifyingQuestionsResponse
+  | PlanPresentationRequest
+  | PlanPresentationResponse;

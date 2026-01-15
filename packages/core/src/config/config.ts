@@ -58,6 +58,8 @@ import { shouldAttemptBrowserLaunch } from '../utils/browser.js';
 import type { MCPOAuthConfig } from '../mcp/oauth-provider.js';
 import { ideContextStore } from '../ide/ideContext.js';
 import { WriteTodosTool } from '../tools/write-todos.js';
+import { AskClarifyingQuestionsTool } from '../tools/ask-clarifying-questions.js';
+import { PresentPlanTool } from '../tools/present-plan.js';
 import type { FileSystemService } from '../services/fileSystemService.js';
 import { StandardFileSystemService } from '../services/fileSystemService.js';
 import { logRipgrepFallback, logFlashFallback } from '../telemetry/loggers.js';
@@ -533,6 +535,9 @@ export class Config {
   private readonly experimentalJitContext: boolean;
   private readonly disableLLMCorrection: boolean;
   private readonly planEnabled: boolean;
+  private planningModeActive: boolean = false;
+  private currentPlanPath: string | null = null;
+  private clarifyingQuestionsAsked: boolean = false;
   private contextManager?: ContextManager;
   private terminalBackground: string | undefined = undefined;
   private remoteAdminSettings: GeminiCodeAssistSetting | undefined;
@@ -1476,6 +1481,34 @@ export class Config {
     return this.planEnabled;
   }
 
+  getPlanningModeActive(): boolean {
+    return this.planningModeActive;
+  }
+
+  setPlanningModeActive(active: boolean): void {
+    this.planningModeActive = active;
+    if (active) {
+      // Reset state when entering planning mode
+      this.clarifyingQuestionsAsked = false;
+    }
+  }
+
+  getCurrentPlanPath(): string | null {
+    return this.currentPlanPath;
+  }
+
+  setCurrentPlanPath(planPath: string | null): void {
+    this.currentPlanPath = planPath;
+  }
+
+  getClarifyingQuestionsAsked(): boolean {
+    return this.clarifyingQuestionsAsked;
+  }
+
+  setClarifyingQuestionsAsked(asked: boolean): void {
+    this.clarifyingQuestionsAsked = asked;
+  }
+
   isAgentsEnabled(): boolean {
     return this.enableAgents;
   }
@@ -1838,6 +1871,10 @@ export class Config {
     if (this.getUseWriteTodos()) {
       registerCoreTool(WriteTodosTool);
     }
+
+    // Register planning mode tools
+    registerCoreTool(AskClarifyingQuestionsTool, this);
+    registerCoreTool(PresentPlanTool, this);
 
     // Register Subagents as Tools
     // Register DelegateToAgentTool if agents are enabled

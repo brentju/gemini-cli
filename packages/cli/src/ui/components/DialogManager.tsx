@@ -31,6 +31,8 @@ import { useSettings } from '../contexts/SettingsContext.js';
 import process from 'node:process';
 import { type UseHistoryManagerReturn } from '../hooks/useHistoryManager.js';
 import { IdeTrustChangeDialog } from './IdeTrustChangeDialog.js';
+import { ClarifyingQuestionsDialog } from './ClarifyingQuestionsDialog.js';
+import { PlanApprovalDialog } from './PlanApprovalDialog.js';
 
 interface DialogManagerProps {
   addItem: UseHistoryManagerReturn['addItem'];
@@ -47,8 +49,38 @@ export const DialogManager = ({
 
   const uiState = useUIState();
   const uiActions = useUIActions();
-  const { constrainHeight, terminalHeight, staticExtraHeight, mainAreaWidth } =
-    uiState;
+  const {
+    constrainHeight,
+    terminalHeight,
+    staticExtraHeight,
+    mainAreaWidth,
+    clarifyingQuestions,
+    planPresentation,
+  } = uiState;
+
+  // Plan presentation dialog takes highest priority
+  if (planPresentation.isActive) {
+    return (
+      <PlanApprovalDialog
+        title={planPresentation.title}
+        planContent={planPresentation.planContent}
+        planPath={planPresentation.planPath}
+        onComplete={planPresentation.onComplete}
+        isFocused={true}
+      />
+    );
+  }
+
+  // Clarifying questions dialog takes priority when active
+  if (clarifyingQuestions.isActive) {
+    return (
+      <ClarifyingQuestionsDialog
+        questions={clarifyingQuestions.questions}
+        onComplete={clarifyingQuestions.onComplete}
+        isFocused={true}
+      />
+    );
+  }
 
   if (uiState.showIdeRestartPrompt) {
     return <IdeTrustChangeDialog reason={uiState.ideTrustRestartReason} />;
