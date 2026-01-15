@@ -42,6 +42,8 @@ export interface ProQuotaDialogRequest {
 import { type UseHistoryManagerReturn } from '../hooks/useHistoryManager.js';
 import { type RestartReason } from '../hooks/useIdeTrustListener.js';
 import type { TerminalBackgroundColor } from '../utils/terminalCapabilityManager.js';
+import { type ClarifyingQuestionsState } from '../hooks/useClarifyingQuestions.js';
+import { type PlanPresentationState } from '../hooks/usePlanPresentation.js';
 
 export interface UIState {
   history: HistoryItem[];
@@ -141,6 +143,8 @@ export interface UIState {
   customDialog: React.ReactNode | null;
   terminalBackgroundColor: TerminalBackgroundColor;
   settingsNonce: number;
+  clarifyingQuestions: ClarifyingQuestionsState;
+  planPresentation: PlanPresentationState;
 }
 
 export const UIStateContext = createContext<UIState | null>(null);
