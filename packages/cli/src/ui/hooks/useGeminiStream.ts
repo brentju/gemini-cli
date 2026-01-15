@@ -30,6 +30,7 @@ import {
   ToolErrorType,
   coreEvents,
   CoreEvent,
+  createPreQuestionsRules,
 } from '@google/gemini-cli-core';
 import type {
   Config,
@@ -1149,8 +1150,40 @@ export const useGeminiStream = (
           }
         }
       }
+
+      // Handle planning mode rule transitions
+      const currentMode = config.getApprovalMode();
+      const policyEngine = config.getPolicyEngine();
+
+      if (newApprovalMode === ApprovalMode.PLANNING) {
+        // Mark planning mode as active
+        config.setPlanningModeActive(true);
+
+        // Generate and set a plan file path when entering planning mode
+        const timestamp = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
+        const planFileName = `plan-${timestamp}.md`;
+        const planPath = path.join(
+          process.cwd(),
+          '.gemini',
+          'plans',
+          planFileName,
+        );
+        config.setCurrentPlanPath(planPath);
+
+        // Add pre-questions rules when entering planning mode
+        // These rules block all writes until clarifying questions are asked
+        const preQuestionsRules = createPreQuestionsRules();
+        for (const rule of preQuestionsRules) {
+          policyEngine.addRule(rule);
+        }
+      } else if (currentMode === ApprovalMode.PLANNING) {
+        // Exiting planning mode - remove all planning rules and clear plan path
+        config.setPlanningModeActive(false);
+        policyEngine.removeRulesByNamePrefix('planning-mode-');
+        config.setCurrentPlanPath(null);
+      }
     },
-    [toolCalls],
+    [toolCalls, config],
   );
 
   const handleCompletedTools = useCallback(
